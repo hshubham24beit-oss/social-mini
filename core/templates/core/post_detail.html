@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-body">
+    <h5>{{ object.author.username }}</h5>
+    <p>{{ object.text|linebreaksbr }}</p>
+    {% if object.image %}
+      <img src="{{ object.image.url }}" class="img-fluid mb-2" alt="">
+    {% endif %}
+    <p class="text-muted small">{{ object.created_at }}</p>
+    {% if user == object.author %}
+      <a href="{% url 'post-edit' object.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+      <a href="{% url 'post-delete' object.pk %}" class="btn btn-sm btn-danger">Delete</a>
+    {% endif %}
+  </div>
+</div>
+
+<hr>
+<h5>Comments</h5>
+<div>
+  {% for comment in object.comments.all %}
+    <div class="mb-2">
+      <strong>{{ comment.author.username if comment.author else "Anonymous" }}</strong>
+      <p class="mb-0">{{ comment.text }}</p>
+      <small class="text-muted">{{ comment.created_at }}</small>
+    </div>
+  {% empty %}
+    <p>No comments yet.</p>
+  {% endfor %}
+</div>
+
+{% if user.is_authenticated %}
+  <form method="post" action="{% url 'add-comment' object.pk %}">
+    {% csrf_token %}
+    {{ comment_form.as_p }}
+    <button class="btn btn-primary btn-sm">Add comment</button>
+  </form>
+{% else %}
+  <p><a href="{% url 'login' %}">Login</a> to comment.</p>
+{% endif %}
+{% endblock %}

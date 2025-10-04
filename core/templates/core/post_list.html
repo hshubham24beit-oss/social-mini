@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Feed</h1>
+<div class="row">
+  {% for post in posts %}
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">{{ post.author.username }}</h5>
+          <p class="card-text">{{ post.text|linebreaksbr }}</p>
+          {% if post.image %}
+            <img src="{{ post.image.url }}" class="img-fluid" alt="">
+          {% endif %}
+          <p class="text-muted small">{{ post.created_at }}</p>
+          <a href="{% url 'post-detail' post.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>No posts yet. Add your first post!</p>
+  {% endfor %}
+</div>
+{% endblock %}
